@@ -1,7 +1,10 @@
-LocalSend is an open source app to share files and messages between nearby devices using the local wifi network.
-The communication between devices is entirely end-to-end encrypted via HTTPS.
-No Internet required. No tracking*. No ads.
+OpenSend sends files and messages between phones, tablets and computers on the same Wi-Fi or LAN. Nothing goes through the internet and you do not need an account.
 
-Currently, this app is available on Android, iOS, macOS, Windows and Linux. You can find all download options on the official homepage.
+Features:
+- Send photos, videos, documents and whole folders to nearby devices
+- Works between Android, iPhone, iPad, Windows, macOS and Linux
+- Encrypted transfer (HTTPS) inside your local network
+- Save to NAS: received files are copied to Synology, QNAP, TrueNAS, Asustor, WD or Nextcloud over WebDAV, sorted by date
+- Works with devices running LocalSend
 
-*The operating system may still gather usage data.
+OpenSend is developed by NTCOM Co., Ltd. and is based on the open source project LocalSend (Apache License 2.0).

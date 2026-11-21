@@ -1,1 +1,1 @@
-Cross-Platform file sharing solution via WiFi.
+Share files on your local Wi-Fi and save them to your NAS.
