@@ -1,23 +1,23 @@
-# NTCOM Share
+# OpenSend
 
-NTCOM Share là bản fork của [LocalSend](https://github.com/localsend/localsend) do Công ty TNHH NTCOM tuỳ biến để dùng nội bộ.
+OpenSend là bản fork của [LocalSend](https://github.com/localsend/localsend) do Công ty TNHH NTCOM tuỳ biến để dùng nội bộ.
 Mã gốc thuộc về các tác giả LocalSend, phát hành theo giấy phép Apache License 2.0 (xem `LICENSE`).
 "LocalSend" là tên và thương hiệu của dự án gốc; bản fork này không dùng tên đó làm tên sản phẩm.
 
 ## Thay đổi so với LocalSend gốc
 
-- Tên hiển thị: `NTCOM Share` (iOS `CFBundleDisplayName`, Android `android:label`, chuỗi giao diện `en.json`, `vi.json`).
-- Định danh: iOS bundle `vn.ntcomvn.share` (Share Extension `vn.ntcomvn.share.ShareExtension`),
-  App Group `group.vn.ntcomvn.share`, Android `applicationId "vn.ntcomvn.share"`.
+- Tên hiển thị: `OpenSend` (iOS `CFBundleDisplayName`, Android `android:label`, chuỗi giao diện `en.json`, `vi.json`).
+- Định danh: iOS bundle `vn.ntcomvn.opensend` (Share Extension `vn.ntcomvn.opensend.ShareExtension`),
+  App Group `group.vn.ntcomvn.opensend`, Android `applicationId "vn.ntcomvn.opensend"`.
 - Icon app và logo trong app: chữ "ntcom" trên nền trắng.
-- Giữ nguyên giao thức LocalSend v2 (cổng 53317, multicast 224.0.0.167): NTCOM Share vẫn gửi nhận được với app LocalSend gốc.
+- Giữ nguyên giao thức LocalSend v2 (cổng 53317, multicast 224.0.0.167): OpenSend vẫn gửi nhận được với app LocalSend gốc.
 
 ## Việc còn lại trước khi phát hành
 
 - Bỏ phần quyên góp (in-app purchase của LocalSend) bằng `support/scripts/remove_proprietary_dependencies.sh`.
 - Đổi liên kết trang About, trang hỗ trợ, chính sách quyền riêng tư sang ntcomvn.com.
 - macOS, Windows, Linux chưa đổi tên và định danh.
-- Đăng ký App ID `vn.ntcomvn.share` và App Group `group.vn.ntcomvn.share` trên Apple Developer trước khi build iOS.
+- Đăng ký App ID `vn.ntcomvn.opensend` và App Group `group.vn.ntcomvn.opensend` trên Apple Developer trước khi build iOS.
 
 ## Build
 
