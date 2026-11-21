@@ -589,5 +589,22 @@
     "sActionUseCameraHint": "use camera",
     "sNameDurationLabel": "duration",
     "sUnitAssetCountLabel": "count"
+  },
+  "nas": {
+    "title": "Save to NAS",
+    "open": "Configure",
+    "enabled": "Copy received files to NAS",
+    "url": "WebDAV address",
+    "urlHint": "https://192.168.1.10:5006",
+    "username": "Username",
+    "password": "Password",
+    "folder": "Folder on NAS",
+    "allowSelfSigned": "Trust self-signed certificate",
+    "test": "Test connection",
+    "testOk": "Connected, the folder is ready.",
+    "save": "Save",
+    "saved": "Saved",
+    "lastResult": "Last upload",
+    "help": "Works with any NAS that supports WebDAV: Synology (WebDAV Server package, port 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. Files are stored in <folder>/<date>/."
   }
 }
