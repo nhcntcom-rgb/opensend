@@ -1,0 +1,1 @@
+Gửi file qua Wi-Fi nội bộ và tự lưu lên NAS.

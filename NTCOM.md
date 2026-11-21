@@ -12,12 +12,15 @@ Mã gốc thuộc về các tác giả LocalSend, phát hành theo giấy phép 
 - Icon app và logo trong app: chữ "ntcom" trên nền trắng.
 - Giữ nguyên giao thức LocalSend v2 (cổng 53317, multicast 224.0.0.167): OpenSend vẫn gửi nhận được với app LocalSend gốc.
 
-## Việc còn lại trước khi phát hành
+## Đã thêm cho NTCOM
 
-- Bỏ phần quyên góp (in-app purchase của LocalSend) bằng `support/scripts/remove_proprietary_dependencies.sh`.
-- Đổi liên kết trang About, trang hỗ trợ, chính sách quyền riêng tư sang ntcomvn.com.
-- macOS, Windows, Linux chưa đổi tên và định danh.
-- Đăng ký App ID `vn.ntcomvn.opensend` và App Group `group.vn.ntcomvn.opensend` trên Apple Developer trước khi build iOS.
+- Lưu lên NAS qua WebDAV (Cài đặt > Nhận > Lưu lên NAS), tự thử lại khi lỗi mạng, "Tải lại lên NAS" trong lịch sử.
+- Gỡ mua hàng trong app (quyên góp) của LocalSend; link About, quyền riêng tư trỏ về ntcomvn.com (`app/lib/config/ntcom.dart`).
+- macOS, Windows đổi tên và định danh; Linux giữ `APPLICATION_ID` cũ để không vỡ script đóng gói.
+
+## Phát hành
+
+Xem `docs/STORE_RELEASE.md` (App Store, Google Play, chính sách quyền riêng tư, workflow `OpenSend Android release`).
 
 ## Build
 

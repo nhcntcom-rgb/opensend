@@ -11,6 +11,9 @@ final _logger = Logger('NasService');
 
 const _passwordKey = 'nas_webdav_password';
 
+/// Wait times before retrying a failed upload, e.g. when the NAS is waking up from sleep.
+const _retryDelays = [Duration(seconds: 5), Duration(seconds: 30)];
+
 /// Settings for copying received files to a NAS over WebDAV.
 class NasConfig {
   final bool enabled;
@@ -109,18 +112,42 @@ class NasService extends Notifier<NasState> {
   /// Does nothing when the NAS is disabled or the file is not a plain path (e.g. Android SAF or gallery).
   void enqueueUpload({required String? path, required String fileName, required DateTime receivedAt}) {
     final config = state.config;
-    if (!config.enabled || path == null || path.startsWith('content://')) {
+    if (!config.enabled || path == null || !canUpload(path)) {
       return;
     }
     _queue = _queue.then((_) => _upload(config, path, fileName, receivedAt));
   }
 
+  /// Only plain file paths can be read back; Android SAF (`content://`) and gallery saves have no path.
+  static bool canUpload(String? path) => path != null && !path.startsWith('content://');
+
   Future<void> _upload(NasConfig config, String path, String fileName, DateTime receivedAt) async {
+    for (var attempt = 0; ; attempt++) {
+      final error = await _uploadOnce(config, path, fileName, receivedAt);
+      if (error == null) {
+        _logger.info('Uploaded $fileName to NAS');
+        state = NasState(config: state.config, lastResult: fileName);
+        return;
+      }
+      // Wrong settings or a missing file will not fix themselves, only retry network errors.
+      final retryable = error is! FormatException && !(error is WebDavException && error.message.contains('HTTP 40'));
+      if (!retryable || attempt >= _retryDelays.length) {
+        _logger.warning('NAS upload of $fileName failed', error);
+        state = NasState(config: state.config, lastResult: '$fileName: $error', lastResultIsError: true);
+        return;
+      }
+      _logger.info('NAS upload of $fileName failed, retrying: $error');
+      await Future<void>.delayed(_retryDelays[attempt]);
+    }
+  }
+
+  /// Returns null on success, otherwise the error.
+  Future<Object?> _uploadOnce(NasConfig config, String path, String fileName, DateTime receivedAt) async {
     WebDavClient? client;
     try {
       final file = File(path);
       if (!file.existsSync()) {
-        throw WebDavException('File not found: $fileName');
+        throw FormatException('File not found: $fileName');
       }
       // The sender may send folders ("dir/sub/file.txt"), keep that structure on the NAS.
       final nameSegments = WebDavClient.splitFolder(fileName);
@@ -137,11 +164,9 @@ class NasService extends Notifier<NasState> {
         folder: [...WebDavClient.splitFolder(config.folder), day, ...nameSegments.sublist(0, nameSegments.length - 1)],
         fileName: nameSegments.last,
       );
-      _logger.info('Uploaded $fileName to NAS');
-      state = NasState(config: state.config, lastResult: fileName);
+      return null;
     } catch (e) {
-      _logger.warning('NAS upload of $fileName failed', e);
-      state = NasState(config: state.config, lastResult: '$fileName: $e', lastResultIsError: true);
+      return e;
     } finally {
       client?.close();
     }

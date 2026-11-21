@@ -516,6 +516,8 @@
     "save": "Lưu",
     "saved": "Đã lưu",
     "lastResult": "Lần tải gần nhất",
-    "help": "Dùng được với mọi NAS hỗ trợ WebDAV: Synology (gói WebDAV Server, cổng 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. File được lưu vào <thư mục>/<ngày>/."
+    "help": "Dùng được với mọi NAS hỗ trợ WebDAV: Synology (gói WebDAV Server, cổng 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. File được lưu vào <thư mục>/<ngày>/.",
+    "reupload": "Tải lại lên NAS",
+    "queued": "Đã xếp hàng tải lên NAS"
   }
 }
