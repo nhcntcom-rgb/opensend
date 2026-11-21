@@ -59,4 +59,3 @@ bool checkPlatformWithFileSystem() {
 bool checkPlatformIsNotWaylandDesktop() {
   return !checkPlatform([TargetPlatform.linux]) || !_isWayland;
 }
-

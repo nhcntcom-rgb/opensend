@@ -11,4 +11,4 @@ PRODUCT_NAME = OpenSend
 PRODUCT_BUNDLE_IDENTIFIER = vn.ntcomvn.opensend
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 NTCOM Co., Ltd. Based on LocalSend © 2022-2026 Tien Do Nam
+PRODUCT_COPYRIGHT = Copyright © 2022-2026 Tien Do Nam, NTCOM Co., Ltd.

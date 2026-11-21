@@ -323,7 +323,6 @@ Future<void> postInit(BuildContext context, Ref ref, bool appStart) async {
   await ref.future(versionProvider).then((version) async {
     await ref.read(persistenceProvider).setWhatsNew(version.version);
   });
-
 }
 
 class _HandleShareIntentAction extends AsyncGlobalAction {
