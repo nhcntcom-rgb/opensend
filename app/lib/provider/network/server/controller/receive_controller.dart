@@ -14,6 +14,7 @@ import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/provider/file_transfer_provider.dart';
 import 'package:localsend_app/provider/http_provider.dart';
 import 'package:localsend_app/provider/logging/discovery_logs_provider.dart';
+import 'package:localsend_app/provider/nas_provider.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/network/server/server_utils.dart';
@@ -366,6 +367,9 @@ class ReceiveController {
               timestamp: DateTime.now().toUtc(),
             ),
           );
+
+      // Copy to the NAS in the background, a NAS failure must not fail the transfer
+      server.ref.notifier(nasProvider).enqueueUpload(path: filePath, fileName: receivingFile.desiredName!, receivedAt: DateTime.now());
     } else {
       server.ref.notifier(fileTransferProvider).setStatus(sessionId: event.sessionId, fileId: fileId, status: FileStatus.failed);
       server.setState(

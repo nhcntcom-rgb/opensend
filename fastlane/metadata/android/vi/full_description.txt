@@ -1,0 +1,10 @@
+OpenSend gửi file và tin nhắn giữa điện thoại, máy tính bảng và máy tính trong cùng mạng Wi-Fi hoặc LAN. Dữ liệu không đi qua Internet, không cần tài khoản.
+
+Tính năng:
+- Gửi ảnh, video, tài liệu và cả thư mục tới thiết bị ở gần
+- Chạy giữa Android, iPhone, iPad, Windows, macOS và Linux
+- Truyền mã hoá (HTTPS) trong mạng nội bộ
+- Lưu lên NAS: file nhận được tự chép lên Synology, QNAP, TrueNAS, Asustor, WD hoặc Nextcloud qua WebDAV, xếp theo ngày
+- Gửi nhận được với thiết bị đang dùng LocalSend
+
+OpenSend do Công ty TNHH NTCOM phát triển, dựa trên dự án mã nguồn mở LocalSend (giấy phép Apache 2.0).

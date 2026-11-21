@@ -36,7 +36,7 @@ Future<void> _clear(RootIsolateToken token) async {
     checkPlatform([TargetPlatform.iOS])
         ? PathProviderFoundation()
               .getContainerPath(
-                appGroupIdentifier: 'group.org.localsend.localsendApp',
+                appGroupIdentifier: 'group.vn.ntcomvn.opensend',
               )
               .then((directoryPath) async {
                 if (directoryPath == null) {

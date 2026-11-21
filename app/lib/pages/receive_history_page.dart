@@ -5,6 +5,7 @@ import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/receive_history_entry.dart';
 import 'package:localsend_app/pages/receive_page.dart';
+import 'package:localsend_app/provider/nas_provider.dart';
 import 'package:localsend_app/provider/receive_history_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/native/directories.dart';
@@ -26,6 +27,7 @@ enum _EntryOption {
   open,
   showInFolder,
   info,
+  uploadToNas,
   delete
   ;
 
@@ -34,12 +36,13 @@ enum _EntryOption {
       _EntryOption.open => t.receiveHistoryPage.entryActions.open,
       _EntryOption.showInFolder => t.receiveHistoryPage.entryActions.showInFolder,
       _EntryOption.info => t.receiveHistoryPage.entryActions.info,
+      _EntryOption.uploadToNas => t.nas.reupload,
       _EntryOption.delete => t.receiveHistoryPage.entryActions.deleteFromHistory,
     };
   }
 }
 
-const _optionsAll = _EntryOption.values;
+final _optionsAll = _EntryOption.values.where((e) => e != _EntryOption.uploadToNas).toList();
 final _optionsWithoutOpen = [_EntryOption.info, _EntryOption.delete];
 
 class ReceiveHistoryPage extends StatelessWidget {
@@ -218,6 +221,10 @@ class ReceiveHistoryPage extends StatelessWidget {
                                 builder: (_) => FileInfoDialog(entry: entry),
                               );
                               break;
+                            case _EntryOption.uploadToNas:
+                              context.notifier(nasProvider).enqueueUpload(path: entry.path, fileName: entry.fileName, receivedAt: entry.timestamp);
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.nas.queued)));
+                              break;
                             case _EntryOption.delete:
                               // ignore: use_build_context_synchronously
                               await context.redux(receiveHistoryProvider).dispatchAsync(RemoveHistoryEntryAction(entry.id));
@@ -225,7 +232,11 @@ class ReceiveHistoryPage extends StatelessWidget {
                           }
                         },
                         itemBuilder: (BuildContext context) {
-                          return (entry.path != null ? _optionsAll : _optionsWithoutOpen).map((e) {
+                          final options = [...(entry.path != null ? _optionsAll : _optionsWithoutOpen)];
+                          if (context.ref.read(nasProvider).config.enabled && NasService.canUpload(entry.path)) {
+                            options.insert(options.length - 1, _EntryOption.uploadToNas);
+                          }
+                          return options.map((e) {
                             return PopupMenuItem<_EntryOption>(
                               value: e,
                               child: Text(e.label),

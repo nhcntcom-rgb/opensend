@@ -1,0 +1,88 @@
+name: OpenSend Android release
+
+# Builds a signed AAB (Google Play) and APKs (direct install).
+# Uploads the AAB to the Play internal track when PLAY_SERVICE_ACCOUNT_JSON is set.
+#
+# Secrets:
+#   OPENSEND_KEYSTORE_B64        base64 of the upload keystore (.jks)
+#   OPENSEND_KEY_PROPERTIES_B64  base64 of key.properties (storeFile=../../../secrets/upload-keystore.jks)
+#   PLAY_SERVICE_ACCOUNT_JSON    optional, Google Play service account JSON
+
+on:
+  workflow_dispatch:
+    inputs:
+      play_track:
+        description: "Google Play track (internal, alpha, beta, production)"
+        default: internal
+      play_status:
+        description: "Release status (draft is required until the app is published once)"
+        default: draft
+
+env:
+  FLUTTER_VERSION: "3.41.9"
+
+jobs:
+  android:
+    runs-on: ubuntu-22.04
+    env:
+      HAS_PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Decode signing files
+        env:
+          KEYSTORE: ${{ secrets.OPENSEND_KEYSTORE_B64 }}
+          KEY_PROPERTIES: ${{ secrets.OPENSEND_KEY_PROPERTIES_B64 }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$KEY_PROPERTIES" ]; then
+            echo "::error::OPENSEND_KEYSTORE_B64 and OPENSEND_KEY_PROPERTIES_B64 secrets are required"
+            exit 1
+          fi
+          mkdir -p secrets
+          echo "$KEYSTORE" | base64 -di > secrets/upload-keystore.jks
+          echo "$KEY_PROPERTIES" | base64 -di > app/android/key.properties
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+
+      - name: Check rust-toolchain.toml
+        working-directory: packages/localsend_isolates
+        run: rustup show
+
+      - name: Dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build AAB and APK
+        working-directory: app
+        run: |
+          flutter build appbundle --release
+          flutter build apk --release --split-per-abi
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: opensend-android
+          path: |
+            app/build/app/outputs/bundle/release/app-release.aab
+            app/build/app/outputs/flutter-apk/*-release.apk
+
+      - name: Upload to Google Play
+        if: ${{ env.HAS_PLAY_JSON == 'true' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: vn.ntcomvn.opensend
+          releaseFiles: app/build/app/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.play_track }}
+          status: ${{ inputs.play_status }}
