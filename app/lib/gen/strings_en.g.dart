@@ -1002,6 +1002,12 @@ class Translations$nas$en {
   /// en: 'Works with any NAS that supports WebDAV: Synology (WebDAV Server package, port 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. Files are stored in <folder>/<date>/.'
   String get help =>
       'Works with any NAS that supports WebDAV: Synology (WebDAV Server package, port 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. Files are stored in <folder>/<date>/.';
+
+  /// en: 'Upload to NAS again'
+  String get reupload => 'Upload to NAS again';
+
+  /// en: 'Queued for upload to NAS'
+  String get queued => 'Queued for upload to NAS';
 }
 
 // Path: receiveTab.infoBox

@@ -57,7 +57,7 @@ Future<bool> isContextMenuEnabled() async {
   }
 }
 
-const _windowsFileName = 'LocalSend';
+const _windowsFileName = 'OpenSend';
 
 String _getWindowsFilePath(String appName) {
   final appData = Platform.environment['APPDATA'];

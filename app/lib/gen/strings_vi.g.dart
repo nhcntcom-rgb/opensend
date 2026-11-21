@@ -796,6 +796,10 @@ class _Translations$nas$vi extends Translations$nas$en {
   @override
   String get help =>
       'Dùng được với mọi NAS hỗ trợ WebDAV: Synology (gói WebDAV Server, cổng 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. File được lưu vào <thư mục>/<ngày>/.';
+  @override
+  String get reupload => 'Tải lại lên NAS';
+  @override
+  String get queued => 'Đã xếp hàng tải lên NAS';
 }
 
 // Path: receiveTab.infoBox

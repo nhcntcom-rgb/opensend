@@ -605,6 +605,8 @@
     "save": "Save",
     "saved": "Saved",
     "lastResult": "Last upload",
-    "help": "Works with any NAS that supports WebDAV: Synology (WebDAV Server package, port 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. Files are stored in <folder>/<date>/."
+    "help": "Works with any NAS that supports WebDAV: Synology (WebDAV Server package, port 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. Files are stored in <folder>/<date>/.",
+    "reupload": "Upload to NAS again",
+    "queued": "Queued for upload to NAS"
   }
 }
