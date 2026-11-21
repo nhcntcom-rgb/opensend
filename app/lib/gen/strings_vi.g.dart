@@ -40,7 +40,7 @@ class TranslationsVi extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'LocalSend';
+  String get appName => 'OpenSend';
   @override
   late final _Translations$general$vi general = _Translations$general$vi._(_root);
   @override
@@ -93,6 +93,8 @@ class TranslationsVi extends Translations with BaseTranslations<AppLocale, Trans
   late final _Translations$web$vi web = _Translations$web$vi._(_root);
   @override
   late final _Translations$assetPicker$vi assetPicker = _Translations$assetPicker$vi._(_root);
+  @override
+  late final _Translations$nas$vi nas = _Translations$nas$vi._(_root);
 }
 
 // Path: general
@@ -289,7 +291,7 @@ class _Translations$networkInterfacesPage$vi extends Translations$networkInterfa
   String get title => 'Card mạng';
   @override
   String get info =>
-      'LocalSend mặc định sử dụng tất cả các giao diện mạng có sẵn. Bạn có thể loại trừ các mạng không mong muốn tại đây. Bạn cần khởi động lại server để áp dụng các thay đổi.';
+      'OpenSend mặc định sử dụng tất cả các giao diện mạng có sẵn. Bạn có thể loại trừ các mạng không mong muốn tại đây. Bạn cần khởi động lại server để áp dụng các thay đổi.';
   @override
   String get preview => 'Xem trước';
   @override
@@ -414,7 +416,7 @@ class _Translations$receiveOptionsPage$vi extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(Thư mục LocalSend)';
+  String get appDirectory => '(Thư mục OpenSend)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -493,7 +495,7 @@ class _Translations$webSharePage$vi extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'Mã PIN là "${pin}"';
   @override
-  String get encryptionHint => 'LocalSend dùng chứng chỉ tự tạo. Bạn cần chấp thuận trong trình duyệt.';
+  String get encryptionHint => 'OpenSend dùng chứng chỉ tự tạo. Bạn cần chấp thuận trong trình duyệt.';
   @override
   String pendingRequests({required Object n}) => 'Yêu cầu chờ: ${n}';
 }
@@ -517,10 +519,10 @@ class _Translations$aboutPage$vi extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'Thông tin về LocalSend';
+  String get title => 'Thông tin về OpenSend';
   @override
   List<String> get description => [
-    'LocalSend là một phần mềm miễn phí mã nguồn mở, giúp bạn chia sẻ tập tin cũng như tin nhắn đến các thiết bị phụ cận một cách bảo mật thông qua mạng nội bộ mà không cần kết nối mạng đến bên ngoài.',
+    'OpenSend là một phần mềm miễn phí mã nguồn mở, giúp bạn chia sẻ tập tin cũng như tin nhắn đến các thiết bị phụ cận một cách bảo mật thông qua mạng nội bộ mà không cần kết nối mạng đến bên ngoài.',
     'Ứng dụng có trên Android, iOS, macOS, Windows và Linux. Bạn có thể tìm thấy các tuỳ chọn tải ở trang chủ.',
   ];
   @override
@@ -544,7 +546,7 @@ class _Translations$donationPage$vi extends Translations$donationPage$en {
   String get title => 'Ủng hộ';
   @override
   String get info =>
-      'LocalSend là ứng dụng miễn phí, mã nguồn mở, không chứa quảng cáo. Nếu bạn yêu thích ứng dụng này, bạn có thể hỗ trợ việc phát triển bằng việc ủng hộ.';
+      'OpenSend là ứng dụng miễn phí, mã nguồn mở, không chứa quảng cáo. Nếu bạn yêu thích ứng dụng này, bạn có thể hỗ trợ việc phát triển bằng việc ủng hộ.';
   @override
   String donate({required Object amount}) => 'Ủng hộ ${amount}';
   @override
@@ -660,7 +662,7 @@ class _Translations$tray$vi extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'Đóng LocalSend';
+  String get close => 'Đóng OpenSend';
   @override
   String get closeWindows => 'Thoát';
 }
@@ -754,6 +756,46 @@ class _Translations$assetPicker$vi extends Translations$assetPicker$en {
   String get sNameDurationLabel => 'thời lượng';
   @override
   String get sUnitAssetCountLabel => 'đếm';
+}
+
+// Path: nas
+class _Translations$nas$vi extends Translations$nas$en {
+  _Translations$nas$vi._(TranslationsVi root) : this._root = root, super.internal(root);
+
+  final TranslationsVi _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => 'Lưu lên NAS';
+  @override
+  String get open => 'Cấu hình';
+  @override
+  String get enabled => 'Tự chép file nhận được lên NAS';
+  @override
+  String get url => 'Địa chỉ WebDAV';
+  @override
+  String get urlHint => 'https://192.168.1.10:5006';
+  @override
+  String get username => 'Tài khoản';
+  @override
+  String get password => 'Mật khẩu';
+  @override
+  String get folder => 'Thư mục trên NAS';
+  @override
+  String get allowSelfSigned => 'Tin chứng chỉ tự ký';
+  @override
+  String get test => 'Kiểm tra kết nối';
+  @override
+  String get testOk => 'Kết nối được, thư mục đã sẵn sàng.';
+  @override
+  String get save => 'Lưu';
+  @override
+  String get saved => 'Đã lưu';
+  @override
+  String get lastResult => 'Lần tải gần nhất';
+  @override
+  String get help =>
+      'Dùng được với mọi NAS hỗ trợ WebDAV: Synology (gói WebDAV Server, cổng 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. File được lưu vào <thư mục>/<ngày>/.';
 }
 
 // Path: receiveTab.infoBox
@@ -871,7 +913,7 @@ class _Translations$settingsTab$general$vi extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'Tự khởi động: Khởi động ẩn';
   @override
-  String get showInContextMenu => 'Hiển thị LocalSend ở danh mục';
+  String get showInContextMenu => 'Hiển thị OpenSend ở danh mục';
   @override
   String get animations => 'Hoạt ảnh';
 }
@@ -973,7 +1015,7 @@ class _Translations$settingsTab$other$vi extends Translations$settingsTab$other$
   @override
   String get title => 'Khác';
   @override
-  String get support => 'Hỗ trợ LocalSend';
+  String get support => 'Hỗ trợ OpenSend';
   @override
   String get donate => 'Ủng hộ';
   @override
@@ -1323,7 +1365,7 @@ class _Translations$dialogs$localNetworkUnauthorized$vi extends Translations$dia
   String get title => _root.dialogs.noPermission.title;
   @override
   String get description =>
-      'LocalSend không thể tìm kiếm thiết bị khác khi không được phép quét mạng nội bộ. Vui lòng trao quyền cho ứng dụng trong cài đặt.';
+      'OpenSend không thể tìm kiếm thiết bị khác khi không được phép quét mạng nội bộ. Vui lòng trao quyền cho ứng dụng trong cài đặt.';
   @override
   String get gotoSettings => 'Cài đặt';
 }
@@ -1466,7 +1508,7 @@ class _Translations$dialogs$sendModeHelp$vi extends Translations$dialogs$sendMod
   @override
   String get multiple => 'Gửi tập tin tới nhiều người nhận. Lựa chọn sẽ không bị xoá.';
   @override
-  String get link => 'Người nhận chưa cài đặt LocalSend có thể nhận tập tin bằng cách mở liên kết trong trình duyệt.';
+  String get link => 'Người nhận chưa cài đặt OpenSend có thể nhận tập tin bằng cách mở liên kết trong trình duyệt.';
 }
 
 // Path: dialogs.zoom

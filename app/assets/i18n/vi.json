@@ -500,5 +500,22 @@
     "sActionUseCameraHint": "dùng camera",
     "sNameDurationLabel": "thời lượng",
     "sUnitAssetCountLabel": "đếm"
+  },
+  "nas": {
+    "title": "Lưu lên NAS",
+    "open": "Cấu hình",
+    "enabled": "Tự chép file nhận được lên NAS",
+    "url": "Địa chỉ WebDAV",
+    "urlHint": "https://192.168.1.10:5006",
+    "username": "Tài khoản",
+    "password": "Mật khẩu",
+    "folder": "Thư mục trên NAS",
+    "allowSelfSigned": "Tin chứng chỉ tự ký",
+    "test": "Kiểm tra kết nối",
+    "testOk": "Kết nối được, thư mục đã sẵn sàng.",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "lastResult": "Lần tải gần nhất",
+    "help": "Dùng được với mọi NAS hỗ trợ WebDAV: Synology (gói WebDAV Server, cổng 5006), QNAP, TrueNAS, Asustor, WD, Nextcloud. File được lưu vào <thư mục>/<ngày>/."
   }
 }
