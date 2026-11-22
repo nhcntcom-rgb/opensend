@@ -110,7 +110,8 @@ jobs:
         env:
           FLUTTER_XCODE_CODE_SIGN_IDENTITY: "-"
           FLUTTER_XCODE_CODE_SIGN_STYLE: Manual
-          FLUTTER_XCODE_DEVELOPMENT_TEAM: ""
+          # keep the team so $(TeamIdentifierPrefix) in the entitlements resolves to "K5C4WXPPPG."
+          FLUTTER_XCODE_DEVELOPMENT_TEAM: K5C4WXPPPG
           FLUTTER_XCODE_PROVISIONING_PROFILE_SPECIFIER: ""
         run: |
           flutter build macos --release
@@ -133,9 +134,19 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
           security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/cert.p12"
-          codesign --deep --force --options runtime --timestamp --preserve-metadata=entitlements \
-            --sign "$SIGN_ID" build/macos/Build/Products/Release/OpenSend.app
-          codesign --verify --deep --strict --verbose=2 build/macos/Build/Products/Release/OpenSend.app
+          APP=build/macos/Build/Products/Release/OpenSend.app
+          sign() { codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$@"; }
+          # inside out: loose dylibs, frameworks, app extensions, then the app with its own entitlements
+          find "$APP/Contents" -type f -name "*.dylib" -print0 | while IFS= read -r -d '' f; do sign "$f"; done
+          find "$APP/Contents/Frameworks" -maxdepth 1 -name "*.framework" -print0 | while IFS= read -r -d '' f; do sign "$f"; done
+          if [ -d "$APP/Contents/PlugIns" ]; then
+            find "$APP/Contents/PlugIns" -maxdepth 1 -name "*.appex" -print0 | while IFS= read -r -d '' f; do
+              sign --preserve-metadata=entitlements "$f"
+            done
+          fi
+          sign --preserve-metadata=entitlements "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -d --entitlements - "$APP" | grep -A1 application-groups || true
 
       - name: Create dmg
         working-directory: app
