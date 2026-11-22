@@ -9,7 +9,7 @@ Mã gốc thuộc về các tác giả LocalSend, phát hành theo giấy phép 
 - Tên hiển thị: `OpenSend` (iOS `CFBundleDisplayName`, Android `android:label`, chuỗi giao diện `en.json`, `vi.json`).
 - Định danh: iOS bundle `vn.ntcomvn.opensend` (Share Extension `vn.ntcomvn.opensend.ShareExtension`),
   App Group `group.vn.ntcomvn.opensend`, Android `applicationId "vn.ntcomvn.opensend"`.
-- Icon app và logo trong app: chữ "ntcom" trên nền trắng.
+- Icon app và logo trong app: máy bay giấy trong vòng cung, nền xanh NTCOM (anh Cường chọn phương án C ngày 22/11/2026).
 - Giữ nguyên giao thức LocalSend v2 (cổng 53317, multicast 224.0.0.167): OpenSend vẫn gửi nhận được với app LocalSend gốc.
 
 ## Đã thêm cho NTCOM
