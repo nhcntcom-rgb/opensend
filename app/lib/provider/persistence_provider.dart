@@ -73,6 +73,7 @@ const _themeKey = 'ls_theme'; // now called brightness
 const _colorKey = 'ls_color';
 const _customColorKey = 'ls_custom_color'; // RRGGBB hex, used by ColorMode.custom
 const _localeKey = 'ls_locale';
+const _localeSystem = 'system'; // stored when the user picks "System"; no value means the OpenSend default (English)
 const _portKey = 'ls_port';
 const _networkWhitelistKey = 'ls_network_whitelist';
 const _networkBlacklistKey = 'ls_network_blacklist';
@@ -161,6 +162,8 @@ class PersistenceService {
     // Locale configuration upon persistence initialisation to prevent unlocalised Alias generation
     final persistedLocale = prefs.getString(_localeKey);
     if (persistedLocale == null) {
+      await LocaleSettings.setLocale(AppLocale.en);
+    } else if (persistedLocale == _localeSystem) {
       await LocaleSettings.useDeviceLocale();
     } else {
       await LocaleSettings.setLocaleRaw(persistedLocale);
@@ -328,6 +331,9 @@ class PersistenceService {
   AppLocale? getLocale() {
     final value = _prefs.getString(_localeKey);
     if (value == null) {
+      return AppLocale.en;
+    }
+    if (value == _localeSystem) {
       return null;
     }
     return AppLocale.values.firstWhereOrNull((locale) => locale.languageTag == value);
@@ -335,7 +341,7 @@ class PersistenceService {
 
   Future<void> setLocale(AppLocale? locale) async {
     if (locale == null) {
-      await _prefs.remove(_localeKey);
+      await _prefs.setString(_localeKey, _localeSystem);
     } else {
       await _prefs.setString(_localeKey, locale.languageTag);
     }
