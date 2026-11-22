@@ -2,7 +2,7 @@ name: OpenSend test builds
 
 # Test builds while the store releases are pending:
 #   - Windows: portable zip, unsigned (SmartScreen warns on first start)
-#   - Android: release APKs signed with a throwaway key generated per run.
+#   - Android: arm64 release APK signed with a throwaway key generated per run.
 #     Uninstall the previous test APK before installing a new one (different key).
 # Runs on push to test/** branches, so the workflow does not need to be on main.
 
@@ -76,6 +76,13 @@ jobs:
     needs: version
     runs-on: ubuntu-22.04
     steps:
+      # The Rust build for Android needs more disk than the runner has free by default
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/share/powershell
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
+
       - uses: actions/checkout@v6
 
       - uses: actions/setup-java@v5
@@ -111,7 +118,7 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi
+          flutter build apk --release --split-per-abi --target-platform android-arm64
           cd build/app/outputs/flutter-apk
           for f in *-release.apk; do mv "$f" "OpenSend-${{ needs.version.outputs.version }}-${f%-release.apk}-test.apk"; done
           ls -la
