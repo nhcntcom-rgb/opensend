@@ -161,7 +161,15 @@ jobs:
         run: |
           DMG="OpenSend-${{ needs.version.outputs.version }}-macos.dmg"
           codesign --force --timestamp --sign "$SIGN_ID" "$DMG"
-          xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id K5C4WXPPPG --wait
+          xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id K5C4WXPPPG \
+            --wait --output-format json | tee notary.json
+          ID=$(python3 -c "import json;print(json.load(open('notary.json'))['id'])")
+          STATUS=$(python3 -c "import json;print(json.load(open('notary.json'))['status'])")
+          if [ "$STATUS" != "Accepted" ]; then
+            echo "::error::Notarization $STATUS, Apple log below"
+            xcrun notarytool log "$ID" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id K5C4WXPPPG
+            exit 1
+          fi
           xcrun stapler staple "$DMG"
           spctl -a -t open --context context:primary-signature -vv "$DMG"
 
