@@ -1,0 +1,206 @@
+name: OpenSend desktop installers
+
+# Windows: OpenSend-<version>-windows-x86-64-setup.exe (Inno Setup, unsigned: SmartScreen warns once)
+# macOS:   OpenSend-<version>-macos.dmg, signed with the NTCOM Developer ID and notarized when the secrets below
+#          are set, otherwise ad-hoc signed (first start needs right click > Open).
+#
+# macOS signing secrets:
+#   MACOS_DEVELOPER_ID_P12_B64       base64 of the exported "Developer ID Application" certificate (.p12)
+#   MACOS_DEVELOPER_ID_P12_PASSWORD  password chosen when exporting the .p12
+#   APPLE_ID                         Apple ID used for notarization
+#   APPLE_APP_PASSWORD               app-specific password of that Apple ID
+# Signed and notarized builds need the NTCOM certificates, see docs/STORE_RELEASE.md.
+
+on:
+  push:
+    branches: ["test/**"]
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: "3.41.9"
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.get_version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Get version from pubspec.yaml
+        id: get_version
+        run: |
+          VERSION=$(sed -n 's/^version: \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' app/pubspec.yaml)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+  windows-setup:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - name: Fix long file paths
+        run: git config --system core.longpaths true
+
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: "stable"
+
+      # Required by the CMake install step (app/windows/CMakeLists.txt installs localsend_msix_helper.msix)
+      - name: Build MSIX helper
+        run: |
+          $makepri = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makepri.exe' | Select-Object -Last 1
+          & $makepri.FullName new /pr support\build\msix\content /cf support\build\msix\priconfig.xml /mn support\build\msix\content\AppxManifest.xml /of support\build\msix\content\resources.pri /o
+          & 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\makeappx.exe' pack /o /d support\build\msix\content /nv /p app\windows\localsend_msix_helper.msix
+
+      - name: Dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Compile for Windows
+        working-directory: app
+        run: flutter build windows
+
+      - name: Prepare Inno Setup payload
+        run: |
+          New-Item -ItemType Directory -Force -Path "${{ runner.temp }}\inno" | Out-Null
+          Copy-Item -Path "app\build\windows\x64\runner\Release\*" -Destination "${{ runner.temp }}\inno" -Recurse
+          Copy-Item -Path "app\assets\packaging\logo.ico" -Destination "${{ runner.temp }}\inno"
+          Copy-Item -Path "support\build\windows\x64\*" -Destination "${{ runner.temp }}\inno" -Recurse
+          New-Item -ItemType Directory -Force -Path "${{ runner.temp }}\inno-result" | Out-Null
+
+      # SkipMsixHelper: the helper would be unsigned and Add-AppxPackage rejects unsigned packages
+      - name: Compile installer (unsigned)
+        run: iscc /DSkipSignTool /DSkipMsixHelper "/DPayloadDir=${{ runner.temp }}\inno" "/DResultDir=${{ runner.temp }}\inno-result" support\scripts\compile_windows_exe-inno.iss
+
+      - name: Rename installer
+        run: Rename-Item -Path "${{ runner.temp }}\inno-result\opensend.exe" -NewName "OpenSend-${{ needs.version.outputs.version }}-windows-x86-64-setup.exe"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: opensend-windows-setup
+          path: ${{ runner.temp }}\inno-result\OpenSend-${{ needs.version.outputs.version }}-windows-x86-64-setup.exe
+          if-no-files-found: error
+
+  macos-dmg:
+    needs: version
+    runs-on: macos-latest
+    env:
+      HAS_DEVELOPER_ID: ${{ secrets.MACOS_DEVELOPER_ID_P12_B64 != '' }}
+      SIGN_ID: "Developer ID Application: NTCOM COMPANY LIMITED (K5C4WXPPPG)"
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install Rust
+        run: |
+          rustup show
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Dependencies
+        working-directory: app
+        run: flutter pub get
+
+      # No NTCOM certificate on the runner: sign ad-hoc instead of with the team (FLUTTER_XCODE_* become build settings)
+      - name: Build macOS app
+        working-directory: app
+        env:
+          FLUTTER_XCODE_CODE_SIGN_IDENTITY: "-"
+          FLUTTER_XCODE_CODE_SIGN_STYLE: Manual
+          # keep the team so $(TeamIdentifierPrefix) in the entitlements resolves to "K5C4WXPPPG."
+          FLUTTER_XCODE_DEVELOPMENT_TEAM: K5C4WXPPPG
+          FLUTTER_XCODE_PROVISIONING_PROFILE_SPECIFIER: ""
+        run: |
+          flutter build macos --release
+          ls build/macos/Build/Products/Release/
+
+      - name: Sign app with the NTCOM Developer ID
+        if: ${{ env.HAS_DEVELOPER_ID == 'true' }}
+        working-directory: app
+        env:
+          P12_B64: ${{ secrets.MACOS_DEVELOPER_ID_P12_B64 }}
+          P12_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD=$(openssl rand -hex 16)
+          echo "$P12_B64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+          APP=build/macos/Build/Products/Release/OpenSend.app
+          sign() { codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$@"; }
+          # Bundles keep their entitlements, minus get-task-allow (debug only; notarization rejects it,
+          # e.g. in LaunchAtLoginHelper.app)
+          sign_bundle() {
+            ENT="$RUNNER_TEMP/ent-$(basename "$1").plist"
+            if codesign -d --entitlements "$ENT" --xml "$1" 2>/dev/null && [ -s "$ENT" ]; then
+              /usr/libexec/PlistBuddy -c "Delete :com.apple.security.get-task-allow" "$ENT" 2>/dev/null || true
+              sign --entitlements "$ENT" "$1"
+            else
+              sign "$1"
+            fi
+          }
+          # Inside out, deepest path first: dylibs, frameworks, app extensions and nested helper apps
+          # (e.g. Contents/Library/LoginItems/LaunchAtLoginHelper.app), then the app itself.
+          find "$APP/Contents" \( -name "*.dylib" -type f -o -name "*.framework" -o -name "*.appex" -o -name "*.app" \) -print \
+            | awk -F/ '{ print NF "\t" $0 }' | sort -rn | cut -f2- | while IFS= read -r f; do
+              case "$f" in
+                *.app|*.appex) sign_bundle "$f" ;;
+                *) sign "$f" ;;
+              esac
+            done
+          sign_bundle "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -d --entitlements - "$APP" | grep -A1 application-groups || true
+          if codesign -d --entitlements - --xml "$APP/Contents/Library/LoginItems/LaunchAtLoginHelper.app" 2>/dev/null | grep -q get-task-allow; then
+            echo "::error::get-task-allow still present"; exit 1
+          fi
+
+      - name: Create dmg
+        working-directory: app
+        run: |
+          brew install create-dmg
+          DMG="OpenSend-${{ needs.version.outputs.version }}-macos.dmg"
+          create-dmg \
+            --volname "OpenSend" \
+            --window-size 500 300 \
+            --background "../support/build/dmg/background.png" \
+            --icon OpenSend.app 130 110 \
+            --app-drop-link 360 110 \
+            "$DMG" \
+            build/macos/Build/Products/Release/OpenSend.app
+          ls -la "$DMG"
+
+      - name: Sign, notarize and staple dmg
+        if: ${{ env.HAS_DEVELOPER_ID == 'true' }}
+        working-directory: app
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          DMG="OpenSend-${{ needs.version.outputs.version }}-macos.dmg"
+          codesign --force --timestamp --sign "$SIGN_ID" "$DMG"
+          xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id K5C4WXPPPG \
+            --wait --output-format json | tee notary.json
+          ID=$(python3 -c "import json;print(json.load(open('notary.json'))['id'])")
+          STATUS=$(python3 -c "import json;print(json.load(open('notary.json'))['status'])")
+          if [ "$STATUS" != "Accepted" ]; then
+            echo "::error::Notarization $STATUS, Apple log below"
+            xcrun notarytool log "$ID" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id K5C4WXPPPG
+            exit 1
+          fi
+          xcrun stapler staple "$DMG"
+          spctl -a -t open --context context:primary-signature -vv "$DMG"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: opensend-macos-dmg
+          path: app/OpenSend-${{ needs.version.outputs.version }}-macos.dmg
+          if-no-files-found: error
