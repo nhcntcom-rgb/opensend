@@ -85,8 +85,10 @@ class WebDavClient {
     if (status == 401 || status == 403) {
       throw WebDavException('Wrong username or password (HTTP $status)');
     }
-    if (status != 207 && status != 200) {
-      throw WebDavException('Server is not a WebDAV share (HTTP $status)');
+    // Only a WebDAV server answers PROPFIND with 207 Multi-Status; a web page (e.g. the Synology DSM login on
+    // port 5001) answers 200 and must not count as connected.
+    if (status != 207) {
+      throw WebDavException('Server is not a WebDAV share (HTTP $status). On Synology use the WebDAV port (5006), not DSM (5001)');
     }
   }
 
@@ -97,6 +99,12 @@ class WebDavClient {
       // 201 = created, 405 = already exists, 301 = some servers redirect existing folders
       if (status != 201 && status != 405 && status != 301) {
         throw WebDavException('Cannot create folder ${segments.sublist(0, i).join('/')} (HTTP $status)');
+      }
+    }
+    if (segments.isNotEmpty) {
+      final check = await _status('PROPFIND', _resolve(segments, isDirectory: true), headers: {'Depth': '0'});
+      if (check != 207) {
+        throw WebDavException('Folder ${segments.join('/')} is not available (HTTP $check)');
       }
     }
   }

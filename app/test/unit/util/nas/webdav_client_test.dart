@@ -66,6 +66,18 @@ void main() {
       await client('pass').testConnection();
     });
 
+    test('testConnection rejects a plain web page (e.g. DSM on port 5001)', () async {
+      final web = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      web.listen((req) async {
+        req.response.statusCode = 200;
+        req.response.write('<html>DSM login</html>');
+        await req.response.close();
+      });
+      final c = WebDavClient(baseUri: Uri.parse('http://127.0.0.1:${web.port}/'), username: 'user', password: 'pass');
+      await expectLater(c.testConnection(), throwsA(isA<WebDavException>()));
+      await web.close(force: true);
+    });
+
     test('testConnection reports wrong password', () async {
       await expectLater(client('wrong').testConnection(), throwsA(isA<WebDavException>()));
     });
