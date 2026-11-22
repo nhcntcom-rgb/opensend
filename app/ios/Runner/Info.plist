@@ -139,6 +139,10 @@
     <true/>
 
     <!-- Permissions -->
+    <key>NSCameraUsageDescription</key>
+    <string>The app uses the camera only when you choose to take a photo or video to send.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>The app uses the microphone only when you record a video to send.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>The app needs photo library access so that the user can select photos to share.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
