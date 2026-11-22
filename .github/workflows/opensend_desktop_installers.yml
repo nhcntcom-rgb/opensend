@@ -136,14 +136,15 @@ jobs:
           rm "$RUNNER_TEMP/cert.p12"
           APP=build/macos/Build/Products/Release/OpenSend.app
           sign() { codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$@"; }
-          # inside out: loose dylibs, frameworks, app extensions, then the app with its own entitlements
-          find "$APP/Contents" -type f -name "*.dylib" -print0 | while IFS= read -r -d '' f; do sign "$f"; done
-          find "$APP/Contents/Frameworks" -maxdepth 1 -name "*.framework" -print0 | while IFS= read -r -d '' f; do sign "$f"; done
-          if [ -d "$APP/Contents/PlugIns" ]; then
-            find "$APP/Contents/PlugIns" -maxdepth 1 -name "*.appex" -print0 | while IFS= read -r -d '' f; do
-              sign --preserve-metadata=entitlements "$f"
+          # Inside out, deepest path first: dylibs, frameworks, app extensions and nested helper apps
+          # (e.g. Contents/Library/LoginItems/LaunchAtLoginHelper.app), then the app itself.
+          find "$APP/Contents" \( -name "*.dylib" -type f -o -name "*.framework" -o -name "*.appex" -o -name "*.app" \) -print \
+            | awk -F/ '{ print NF "\t" $0 }' | sort -rn | cut -f2- | while IFS= read -r f; do
+              case "$f" in
+                *.app|*.appex) sign --preserve-metadata=entitlements "$f" ;;
+                *) sign "$f" ;;
+              esac
             done
-          fi
           sign --preserve-metadata=entitlements "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
           codesign -d --entitlements - "$APP" | grep -A1 application-groups || true
