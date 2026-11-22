@@ -13,6 +13,11 @@ export PATH=${NEW_PATH%?} # remove trailing :
 
 env
 
+# Xcode 27 exports SDKROOT (MacOSX27.x.sdk) and *_DEPLOYMENT_TARGET; with these set, Rust 1.97 fails to load
+# proc-macro crates ("can't find crate for `time_macros`"). Without them rustc finds the SDK via xcrun itself,
+# which is how a plain `cargo build` in Terminal succeeds.
+unset SDKROOT MACOSX_DEPLOYMENT_TARGET IPHONEOS_DEPLOYMENT_TARGET
+
 # Platform name (macosx, iphoneos, iphonesimulator)
 export CARGOKIT_DARWIN_PLATFORM_NAME=$PLATFORM_NAME
 
