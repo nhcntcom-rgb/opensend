@@ -136,18 +136,32 @@ jobs:
           rm "$RUNNER_TEMP/cert.p12"
           APP=build/macos/Build/Products/Release/OpenSend.app
           sign() { codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$@"; }
+          # Bundles keep their entitlements, minus get-task-allow (debug only; notarization rejects it,
+          # e.g. in LaunchAtLoginHelper.app)
+          sign_bundle() {
+            ENT="$RUNNER_TEMP/ent-$(basename "$1").plist"
+            if codesign -d --entitlements "$ENT" --xml "$1" 2>/dev/null && [ -s "$ENT" ]; then
+              /usr/libexec/PlistBuddy -c "Delete :com.apple.security.get-task-allow" "$ENT" 2>/dev/null || true
+              sign --entitlements "$ENT" "$1"
+            else
+              sign "$1"
+            fi
+          }
           # Inside out, deepest path first: dylibs, frameworks, app extensions and nested helper apps
           # (e.g. Contents/Library/LoginItems/LaunchAtLoginHelper.app), then the app itself.
           find "$APP/Contents" \( -name "*.dylib" -type f -o -name "*.framework" -o -name "*.appex" -o -name "*.app" \) -print \
             | awk -F/ '{ print NF "\t" $0 }' | sort -rn | cut -f2- | while IFS= read -r f; do
               case "$f" in
-                *.app|*.appex) sign --preserve-metadata=entitlements "$f" ;;
+                *.app|*.appex) sign_bundle "$f" ;;
                 *) sign "$f" ;;
               esac
             done
-          sign --preserve-metadata=entitlements "$APP"
+          sign_bundle "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
           codesign -d --entitlements - "$APP" | grep -A1 application-groups || true
+          if codesign -d --entitlements - --xml "$APP/Contents/Library/LoginItems/LaunchAtLoginHelper.app" 2>/dev/null | grep -q get-task-allow; then
+            echo "::error::get-task-allow still present"; exit 1
+          fi
 
       - name: Create dmg
         working-directory: app
