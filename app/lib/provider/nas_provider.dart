@@ -63,7 +63,11 @@ final nasProvider = NotifierProvider<NasService, NasState>((ref) {
 
 class NasService extends Notifier<NasState> {
   final PersistenceService _persistence;
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  // macOS: the data protection keychain needs the keychain-access-groups entitlement and a provisioning profile,
+  // which Developer ID builds outside the App Store do not have (error -34018). The login keychain works everywhere.
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage(
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
 
   /// Uploads run one after another so a burst of received files does not open many connections to the NAS.
   Future<void> _queue = Future.value();
