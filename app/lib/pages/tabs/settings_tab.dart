@@ -605,7 +605,7 @@ class SettingsTab extends StatelessWidget {
                   orElse: () => Container(),
                 ),
             Text(
-              '© ${DateTime.now().year} NTCOM Co., Ltd.',
+              '© ${DateTime.now().year} Ntcom., Ltd',
               textAlign: TextAlign.center,
             ),
             Center(
