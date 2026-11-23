@@ -8,15 +8,11 @@ class LocalSendLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo = ColorFiltered(
-      colorFilter: ColorFilter.mode(
-        Theme.of(context).colorScheme.primary,
-        BlendMode.srcATop,
-      ),
-      child: Assets.img.logo512.image(
-        width: 200,
-        height: 200,
-      ),
+    // The OpenSend icon is a full colour tile; tinting it with the theme colour (as LocalSend did with its
+    // transparent logo) turns it into a solid square.
+    final logo = Assets.img.logo512.image(
+      width: 200,
+      height: 200,
     );
 
     if (withText) {
