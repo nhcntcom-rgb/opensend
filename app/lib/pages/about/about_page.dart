@@ -34,7 +34,7 @@ class AboutPage extends StatelessWidget {
           const SizedBox(height: 20),
           const LocalSendLogo(withText: true),
           Text(
-            '© ${DateTime.now().year} NTCOM Co., Ltd.\nBased on LocalSend © Tien Do Nam (Apache License 2.0)',
+            '© ${DateTime.now().year} Ntcom., Ltd\nBased on LocalSend © Tien Do Nam (Apache License 2.0)',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 10),
