@@ -76,7 +76,7 @@ jobs:
       - name: Rename installer
         run: Rename-Item -Path "${{ runner.temp }}\inno-result\opensend.exe" -NewName "OpenSend-${{ needs.version.outputs.version }}-windows-x86-64-setup.exe"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: opensend-windows-setup
           path: ${{ runner.temp }}\inno-result\OpenSend-${{ needs.version.outputs.version }}-windows-x86-64-setup.exe
@@ -199,7 +199,7 @@ jobs:
           xcrun stapler staple "$DMG"
           spctl -a -t open --context context:primary-signature -vv "$DMG"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: opensend-macos-dmg
           path: app/OpenSend-${{ needs.version.outputs.version }}-macos.dmg
