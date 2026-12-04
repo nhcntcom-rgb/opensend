@@ -15,7 +15,7 @@
 #define MyAppVersion "1.18.2"
 #define MyAppPublisher "NTCOM Co., Ltd."
 #define MyAppURL "https://ntcomvn.com/opensend"
-#define MyAppExeName "localsend_app.exe"
+#define MyAppExeName "OpenSend.exe"
 #define MyAppMsixHelper "localsend_msix_helper.msix"
 
 [Setup]
@@ -101,7 +101,13 @@ Source: "{#PayloadDir}\{#MyAppMsixHelper}"; DestDir: "{app}"; Flags: ignoreversi
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}";
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
+[InstallDelete]
+; Builds before 1.18.2 (67) installed the executable as localsend_app.exe
+Type: files; Name: "{app}\localsend_app.exe"
+Type: files; Name: "{app}\localsend_app.exe.manifest"
+
 [Run]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""OpenSend"""; Flags: runhidden waituntilterminated
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""OpenSend"" dir=in action=allow program=""{app}\{#MyAppExeName}"" enable=yes profile=private,domain"; Flags: runhidden waituntilterminated
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 #ifndef SkipMsixHelper
